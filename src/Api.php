@@ -6,6 +6,9 @@ class Api
 {
     public static $ready = false;
 
+    /** Production API host. The MOBBEX_API_URL environment variable replaces it (QA environments). */
+    const DEFAULT_BASE_URL = 'https://api.mobbex.com';
+
     /** Mobbex API base URL */
     public static $apiUrl = 'https://api.mobbex.com/p/';
 
@@ -26,6 +29,34 @@ class Api
         self::$apiKey      = $apiKey      ?: \Mobbex\Platform::$settings['api_key'];
         self::$accessToken = $accessToken ?: \Mobbex\Platform::$settings['access_token'];
         self::$ready       = self::$apiKey && self::$accessToken;
+        self::$apiUrl      = self::getBaseUrl() . '/p/';
+    }
+
+    /**
+     * Get the Mobbex API host, without a trailing slash.
+     * 
+     * Production unless the MOBBEX_API_URL environment variable is set: it is set only in test environments, so a
+     * store can point to a QA backend without a new setting in the admin panel.
+     * 
+     * @return string Like https://api.mobbex.com
+     * 
+     * @throws \Mobbex\Exception When MOBBEX_API_URL is set but is not an https host. Failing beats silently
+     * sending test operations to production.
+     */
+    public static function getBaseUrl()
+    {
+        $url = getenv('MOBBEX_API_URL');
+
+        if ($url === false || trim($url) === '')
+            return self::DEFAULT_BASE_URL;
+
+        $url  = rtrim(trim($url), '/');
+        $path = parse_url($url, PHP_URL_PATH);
+
+        if (!filter_var($url, FILTER_VALIDATE_URL) || parse_url($url, PHP_URL_SCHEME) !== 'https' || ($path !== null && $path !== ''))
+            throw new \Mobbex\Exception('Mobbex config error: MOBBEX_API_URL must be an https host without a path', 0, compact('url'));
+
+        return $url;
     }
 
     /**

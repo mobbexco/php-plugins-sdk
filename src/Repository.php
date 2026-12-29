@@ -227,7 +227,7 @@ final class Repository
     {
         $result = \Mobbex\Api::request([
             'method' => 'GET',
-            'url'    => 'https://api.mobbex.com/2.0/',
+            'url'    => \Mobbex\Api::getBaseUrl() . '/2.0/',
             'uri'    => "transactions/coupons/$reference",
         ]) ?: [];
 
