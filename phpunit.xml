@@ -8,10 +8,4 @@
             <directory>./tests</directory>
         </testsuite>
     </testsuites>
-    <php>
-        <env name="SERVER_URL" value="http://localhost:8000"/>
-        <env name="API_KEY" value="zJ8LFTBX6Ba8D611e9io13fDZAwj0QmKO1Hn1yIj"/>
-        <env name="ACESS_TOKEN" value="d31f0721-2f85-44e7-bcc6-15e19d1a53cc"/>
-        <env name="MERCHANT_UID" value="H1rJEXyr"/>
-    </php>
 </phpunit>
